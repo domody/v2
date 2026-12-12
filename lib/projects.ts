@@ -25,7 +25,15 @@ const projects: Project[] = [
     slug: "tessera-cms",
     title: "Tessera CMS",
     description: "A short description of the first project.",
-    stack: ["laravel", "php", "react", "inertia", "postgresql", "tailwind", "hosting"],
+    stack: [
+      "laravel",
+      "php",
+      "react",
+      "inertia",
+      "postgresql",
+      "tailwind",
+      "hosting",
+    ],
     startDate: "2026-09",
   },
   {

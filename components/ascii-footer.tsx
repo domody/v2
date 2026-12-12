@@ -9,13 +9,16 @@ const PARALLAX = 6 // max px shift per unit of depth (z is 0-1), at 800px wide
 export function AsciiFooter({
   className,
   flip = false,
-  background = "transparent",
+  background,
+  glyphBackground,
 }: {
   className?: string
   /** Mirror the scene left/right (parallax direction stays correct). */
   flip?: boolean
   /** Any CSS color: "transparent", "#000", or rgba()/#rrggbbaa for partial transparency. */
   background?: string
+  /** Color of a block drawn behind every glyph (cells are 0.6 x 1 scene units). */
+  glyphBackground?: string
 }) {
   const ref = useRef<HTMLCanvasElement>(null)
 
@@ -43,12 +46,15 @@ export function AsciiFooter({
       ctx.textBaseline = "middle"
       for (const [ch, x, y, z, color] of items) {
         const dx = x - box.x0
+        const cx = (flip ? box.w - dx : dx) * s + px * z * k
+        const cy = (box.y1 - y) * s + py * z * k
+        if (glyphBackground) {
+          ctx.fillStyle = glyphBackground
+          // +1px overdraw hides hairline seams between neighbouring cells
+          ctx.fillRect(cx - 0.3 * s, cy - 0.5 * s, 0.6 * s + 1, s + 1)
+        }
         ctx.fillStyle = color
-        ctx.fillText(
-          ch,
-          (flip ? box.w - dx : dx) * s + px * z * k,
-          (box.y1 - y) * s + py * z * k
-        )
+        ctx.fillText(ch, cx, cy)
       }
     }
 
@@ -106,7 +112,7 @@ export function AsciiFooter({
       window.removeEventListener("resize", resize)
       window.removeEventListener("pointermove", onMove)
     }
-  }, [flip])
+  }, [flip, glyphBackground])
 
   return (
     <footer className={className} style={{ background }}>
