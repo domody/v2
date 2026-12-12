@@ -16,11 +16,17 @@ const CELL_W = 0.6 // glyph cell width in scene units (height is 1)
 const OFFSCREEN = -9999 // pointer position meaning "no pointer"
 
 export function AsciiFooter({
+  src = "/ascii-footer.json",
   className,
   flip = false,
   background,
   glyphBackground,
+  maxHeight,
 }: {
+  /** Cap the rendered height (px); width is capped to keep the aspect ratio. */
+  maxHeight?: number
+  /** JSON scene in /public: { items: [char, x, y, z, color][] }. */
+  src?: string
   className?: string
   /** Mirror the scene left/right (parallax direction stays correct). */
   flip?: boolean
@@ -134,7 +140,7 @@ export function AsciiFooter({
       kick()
     }
 
-    fetch("/ascii-footer.json")
+    fetch(src)
       .then((r) => r.json())
       .then((d: { items: Item[] }) => {
         if (dead) return
@@ -153,6 +159,10 @@ export function AsciiFooter({
           h: y1 - (Math.min(...ys) - pad),
         }
         canvas.style.aspectRatio = `${box.w} / ${box.h}`
+        if (maxHeight) {
+          canvas.style.maxWidth = `${(maxHeight * box.w) / box.h}px`
+          canvas.style.minWidth = "0"
+        }
         resize()
       })
 
@@ -166,7 +176,7 @@ export function AsciiFooter({
       window.removeEventListener("pointermove", onMove)
       document.documentElement.removeEventListener("pointerleave", onLeave)
     }
-  }, [flip, glyphBackground])
+  }, [src, flip, glyphBackground, maxHeight])
 
   return (
     <footer className={className} style={{ background }}>
@@ -174,7 +184,7 @@ export function AsciiFooter({
         ref={ref}
         role="img"
         aria-label="ASCII art landscape"
-        className="block w-screen"
+        className="block w-screen min-w-5xl"
       />
     </footer>
   )

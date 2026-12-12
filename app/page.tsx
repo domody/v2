@@ -3,6 +3,10 @@ import Image from "next/image"
 import { ProjectItem } from "@/components/project-item"
 import { getProjects } from "@/lib/projects"
 import { AsciiFooter } from "@/components/ascii-footer"
+import { EntryItem } from "@/components/entry-item"
+import { SectionSwitcher } from "@/components/section-switcher"
+import { getEducation } from "@/lib/education"
+import { getExperience } from "@/lib/experience"
 
 export default function Page() {
   const birth = new Date("2007-02-06")
@@ -15,6 +19,8 @@ export default function Page() {
   }
 
   const projects = getProjects()
+  const experience = getExperience()
+  const education = getEducation()
 
   return (
     <>
@@ -28,26 +34,37 @@ export default function Page() {
               <Button className="mt-2">Talk to me</Button>
             </div>
             <section className="z-10 flex flex-col gap-4">
-              <h2 className="flex items-baseline gap-2.5 font-mono text-sm font-medium">
-                <span>
-                  <span className="text-muted-foreground">$</span> ls -t
-                  ./projects
-                </span>
-                <span className="text-xs font-normal text-muted-foreground">
-                  · {projects.length} {projects.length === 1 ? "item" : "items"}
-                </span>
-              </h2>
-              <div className="flex w-full flex-col gap-4">
-                {projects.map((project) => (
-                  <ProjectItem key={project.slug} project={project} />
-                ))}
-              </div>
+              <SectionSwitcher
+                sections={[
+                  {
+                    id: "projects",
+                    count: projects.length,
+                    content: projects.map((project) => (
+                      <ProjectItem key={project.slug} project={project} />
+                    )),
+                  },
+                  {
+                    id: "experience",
+                    count: experience.length,
+                    content: experience.map((e) => (
+                      <EntryItem key={e.slug} entry={e} />
+                    )),
+                  },
+                  {
+                    id: "education",
+                    count: education.length,
+                    content: education.map((e) => (
+                      <EntryItem key={e.slug} entry={e} />
+                    )),
+                  },
+                ]}
+              />
             </section>
           </div>
         </div>
       </div>
       <AsciiFooter
-        className="pointer-events-none absolute right-0 bottom-0 left-0 z-50 bg-linear-to-t from-background from-5% to-transparent to-40%"
+        className="pointer-events-none absolute right-0 bottom-0 -z-10 bg-linear-to-t from-background from-5% to-transparent to-40% md:z-50"
         flip
         glyphBackground="oklch(0.160 0 0)"
       />
