@@ -37,3 +37,10 @@ pnpm-debug.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# ai
+.claude
+.agents
+CLAUDE.MD
+AGENTS.MD
+.mcp.json
