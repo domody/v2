@@ -4,7 +4,16 @@ import { useEffect, useRef } from "react"
 
 type Item = [char: string, x: number, y: number, z: number, color: string]
 
-const PARALLAX = 6 // max px shift per unit of depth (z is 0-1), at 800px wide
+const REF_WIDTH = 800 // canvas width (px) the pixel constants below are tuned at
+const PARALLAX = 6 // max px shift per unit of depth (z is 0-1), at REF_WIDTH
+const PARALLAX_EASE = 0.08 // fraction of the remaining parallax gap closed per frame
+const PARALLAX_SETTLE = 0.001 // stop animating once parallax is this close to target
+const RADIUS = 0.1 // pointer repel radius, as a fraction of canvas width
+const STRENGTH = 0.007 // max repel distance, as a fraction of canvas width
+const PUSH_EASE = 0.15 // fraction of the remaining push gap closed per frame
+const PUSH_SETTLE = 0.01 // px: a glyph closer than this to its target counts as settled
+const CELL_W = 0.6 // glyph cell width in scene units (height is 1)
+const OFFSCREEN = -9999 // pointer position meaning "no pointer"
 
 export function AsciiFooter({
   className,
@@ -33,37 +42,70 @@ export function AsciiFooter({
     let py = 0
     let tx = 0
     let ty = 0
+    let mx = OFFSCREEN
+    let my = OFFSCREEN
+    let ox = new Float32Array(0)
+    let oy = new Float32Array(0)
     let frame = 0
     let dead = false
 
     const draw = () => {
       const { width, height } = canvas
+      const radius = RADIUS * width
+      const strength = STRENGTH * width
+      let moving = false
+
       const s = width / box.w // px per scene unit
-      const k = PARALLAX * (width / 800)
+      const k = PARALLAX * (width / REF_WIDTH)
       ctx.clearRect(0, 0, width, height)
       ctx.font = `${s}px monospace`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
-      for (const [ch, x, y, z, color] of items) {
+      for (let i = 0; i < items.length; i++) {
+        const [ch, x, y, z, color] = items[i]
         const dx = x - box.x0
-        const cx = (flip ? box.w - dx : dx) * s + px * z * k
-        const cy = (box.y1 - y) * s + py * z * k
+        let cx = (flip ? box.w - dx : dx) * s + px * z * k
+        let cy = (box.y1 - y) * s + py * z * k
+
+        const ddx = cx - mx
+        const ddy = cy - my
+        const dist = Math.hypot(ddx, ddy)
+        let tpx = 0
+        let tpy = 0
+        if (dist > 0 && dist < radius) {
+          const force = (1 - dist / radius) * strength
+          tpx = (ddx / dist) * force
+          tpy = (ddy / dist) * force
+        }
+        ox[i] += (tpx - ox[i]) * PUSH_EASE
+        oy[i] += (tpy - oy[i]) * PUSH_EASE
+        if (Math.abs(tpx - ox[i]) + Math.abs(tpy - oy[i]) > PUSH_SETTLE)
+          moving = true
+        cx += ox[i]
+        cy += oy[i]
+
         if (glyphBackground) {
           ctx.fillStyle = glyphBackground
           // +1px overdraw hides hairline seams between neighbouring cells
-          ctx.fillRect(cx - 0.3 * s, cy - 0.5 * s, 0.6 * s + 1, s + 1)
+          ctx.fillRect(
+            cx - (CELL_W / 2) * s,
+            cy - 0.5 * s,
+            CELL_W * s + 1,
+            s + 1
+          )
         }
         ctx.fillStyle = color
         ctx.fillText(ch, cx, cy)
       }
+      return moving
     }
 
     const tick = () => {
-      px += (tx - px) * 0.08
-      py += (ty - py) * 0.08
-      draw()
+      px += (tx - px) * PARALLAX_EASE
+      py += (ty - py) * PARALLAX_EASE
+      const moving = draw()
       frame =
-        Math.abs(tx - px) + Math.abs(ty - py) > 0.001
+        moving || Math.abs(tx - px) + Math.abs(ty - py) > PARALLAX_SETTLE
           ? requestAnimationFrame(tick)
           : 0
     }
@@ -79,8 +121,16 @@ export function AsciiFooter({
     }
 
     const onMove = (e: PointerEvent) => {
+      const rect = canvas.getBoundingClientRect()
       tx = (e.clientX / window.innerWidth - 0.5) * 2
       ty = (e.clientY / window.innerHeight - 0.5) * 2
+      mx = (e.clientX - rect.left) * (canvas.width / rect.width)
+      my = (e.clientY - rect.top) * (canvas.height / rect.height)
+      kick()
+    }
+
+    const onLeave = () => {
+      mx = my = OFFSCREEN
       kick()
     }
 
@@ -89,6 +139,8 @@ export function AsciiFooter({
       .then((d: { items: Item[] }) => {
         if (dead) return
         items = d.items
+        ox = new Float32Array(items.length)
+        oy = new Float32Array(items.length)
         const xs = items.map((i) => i[1])
         const ys = items.map((i) => i[2])
         const pad = 1
@@ -106,11 +158,13 @@ export function AsciiFooter({
 
     window.addEventListener("resize", resize)
     window.addEventListener("pointermove", onMove)
+    document.documentElement.addEventListener("pointerleave", onLeave)
     return () => {
       dead = true
       cancelAnimationFrame(frame)
       window.removeEventListener("resize", resize)
       window.removeEventListener("pointermove", onMove)
+      document.documentElement.removeEventListener("pointerleave", onLeave)
     }
   }, [flip, glyphBackground])
 
