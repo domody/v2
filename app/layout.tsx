@@ -5,6 +5,7 @@ import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 import { Navbar } from "@/components/navbar"
 import { RouteFooter } from "@/components/route-footer"
+import { getProjects } from "@/lib/projects"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -32,7 +33,13 @@ export default function RootLayout({
       <body className="overflow-hidden pt-14">
         <Navbar />
         <ThemeProvider>{children}</ThemeProvider>
-        <RouteFooter />
+        <RouteFooter
+          routes={[
+            "/",
+            "/contact",
+            ...getProjects().map((p) => `/projects/${p.slug}`),
+          ]}
+        />
       </body>
     </html>
   )

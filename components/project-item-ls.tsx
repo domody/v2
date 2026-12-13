@@ -13,7 +13,6 @@ export function ProjectItemLs({ project }: { project: Project }) {
   const { slug, title, description, stack: ids, startDate, endDate } = project
   return (
     <Item
-      // shortcut: /projects/[slug] has no route yet, so this 404s until the .md pages exist.
       render={<Link href={`/projects/${slug}`} />}
       className="-mx-3 w-auto bg-background/50 font-mono"
     >

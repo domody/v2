@@ -27,7 +27,14 @@ export default function Page() {
                     {label}
                   </dt>
                   <dd>
-                    <a href={href} className="underline underline-offset-4">
+                    <a
+                      href={href}
+                      {...(href.startsWith("http") && {
+                        target: "_blank",
+                        rel: "noopener noreferrer",
+                      })}
+                      className="underline underline-offset-4"
+                    >
                       {value}
                     </a>
                   </dd>

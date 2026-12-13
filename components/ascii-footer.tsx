@@ -21,8 +21,11 @@ export function AsciiFooter({
   flip = false,
   background,
   glyphBackground,
+  lightTint,
   maxHeight,
 }: {
+  /** In light mode, each glyph's background is its own text color at this opacity (0-1). */
+  lightTint?: number
   /** Cap the rendered height (px); width is capped to keep the aspect ratio. */
   maxHeight?: number
   /** JSON scene in /public: { items: [char, x, y, z, color][] }. */
@@ -90,8 +93,13 @@ export function AsciiFooter({
         cx += ox[i]
         cy += oy[i]
 
-        if (glyphBackground) {
-          ctx.fillStyle = glyphBackground
+        const tinted =
+          lightTint !== undefined &&
+          !document.documentElement.classList.contains("dark")
+        const bg = tinted ? color : glyphBackground
+        if (bg) {
+          ctx.globalAlpha = tinted ? lightTint : 1
+          ctx.fillStyle = bg
           // +1px overdraw hides hairline seams between neighbouring cells
           ctx.fillRect(
             cx - (CELL_W / 2) * s,
@@ -99,6 +107,7 @@ export function AsciiFooter({
             CELL_W * s + 1,
             s + 1
           )
+          ctx.globalAlpha = 1
         }
         ctx.fillStyle = color
         ctx.fillText(ch, cx, cy)
@@ -166,17 +175,25 @@ export function AsciiFooter({
         resize()
       })
 
+    // redraw when the theme class flips
+    const themeObserver = new MutationObserver(() => draw())
+    themeObserver.observe(document.documentElement, {
+      attributes: true,
+      attributeFilter: ["class"],
+    })
+
     window.addEventListener("resize", resize)
     window.addEventListener("pointermove", onMove)
     document.documentElement.addEventListener("pointerleave", onLeave)
     return () => {
       dead = true
+      themeObserver.disconnect()
       cancelAnimationFrame(frame)
       window.removeEventListener("resize", resize)
       window.removeEventListener("pointermove", onMove)
       document.documentElement.removeEventListener("pointerleave", onLeave)
     }
-  }, [src, flip, glyphBackground, maxHeight])
+  }, [src, flip, glyphBackground, lightTint, maxHeight])
 
   return (
     <footer className={className} style={{ background }}>

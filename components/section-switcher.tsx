@@ -59,7 +59,9 @@ export function SectionSwitcher({ sections }: { sections: Section[] }) {
           {current.count} {current.count === 1 ? "item" : "items"}
         </span>
       </h2>
-      <div className="flex w-full flex-col gap-4">{current.content}</div>
+      <div className="no-scrollbar -mx-3 flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto px-3 pb-64">
+        {current.content}
+      </div>
     </>
   )
 }

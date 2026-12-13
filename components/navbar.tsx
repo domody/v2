@@ -23,8 +23,8 @@ export function Navbar() {
           <span className="hidden text-muted-foreground sm:inline">
             dominic@web
           </span>
-          <span className="hidden sm:inline">:</span>
-          ~{pathname === "/" ? "" : pathname}
+          <span className="hidden sm:inline">:</span>~
+          {pathname === "/" ? "" : pathname}
           <span className="text-muted-foreground">&nbsp;$</span>
         </Link>
         <div className="flex items-center gap-4">

@@ -24,9 +24,9 @@ export default function Page() {
 
   return (
     <>
-      <div className="flex min-h-svh p-6 pt-14">
-        <div className="container mx-auto">
-          <div className="flex max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
+      <div className="flex h-[calc(100svh-3.5rem)] p-6 pt-14">
+        <div className="container mx-auto h-full">
+          <div className="flex h-full max-w-md min-w-0 flex-col gap-4 text-sm leading-loose">
             <div>
               <h1 className="text-base font-medium">Dominic Ody</h1>
               <p>{years}, Developer.</p>
@@ -35,7 +35,7 @@ export default function Page() {
                 Talk to me
               </Button>
             </div>
-            <section className="z-10 flex flex-col gap-4">
+            <section className="z-10 flex min-h-0 flex-1 flex-col gap-4">
               <SectionSwitcher
                 sections={[
                   {
