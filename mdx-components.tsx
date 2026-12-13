@@ -1,4 +1,15 @@
-import ReactMarkdown, { type Components } from "react-markdown"
+import type { ReactElement } from "react"
+import type { MDXComponents } from "mdx/types"
+
+import {
+  CodeBlock,
+  CodeBlockActions,
+  CodeBlockContent,
+  CodeBlockCopyButton,
+  CodeBlockLine,
+} from "@/components/ui/code-block"
+import { Separator } from "@/components/ui/separator"
+import { highlightCode } from "@/lib/highlighter"
 
 const heading = (marker: string, cls: string) =>
   function Heading({ children }: { children?: React.ReactNode }) {
@@ -15,7 +26,31 @@ const heading = (marker: string, cls: string) =>
     )
   }
 
-const components: Components = {
+// MDX renders a fence as <pre><code class="language-x">text</code></pre>.
+async function Pre({ children }: { children?: React.ReactNode }) {
+  const { className, children: text } = (children as ReactElement<{
+    className?: string
+    children?: string
+  }>).props
+  const code = String(text ?? "").replace(/\n$/, "")
+  const lang = /language-(\S+)/.exec(className ?? "")?.[1]
+  const lines = (lang && (await highlightCode(code, lang))) || code.split("\n")
+
+  return (
+    <CodeBlock className="mb-4">
+      <CodeBlockActions>
+        <CodeBlockCopyButton value={code} />
+      </CodeBlockActions>
+      <CodeBlockContent>
+        {lines.map((line, i) => (
+          <CodeBlockLine key={i}>{line}</CodeBlockLine>
+        ))}
+      </CodeBlockContent>
+    </CodeBlock>
+  )
+}
+
+const components: MDXComponents = {
   h1: heading("#", "mt-10 mb-3 text-xl font-semibold"),
   h2: heading("##", "mt-10 mb-3 text-lg font-semibold"),
   h3: heading("###", "mt-8 mb-2 text-base font-semibold"),
@@ -36,19 +71,14 @@ const components: Components = {
   blockquote: (p) => (
     <blockquote className="mb-4 border-l-2 pl-4 text-muted-foreground" {...p} />
   ),
-  pre: (p) => (
-    <pre
-      className="mb-4 overflow-x-auto rounded-lg border p-4 font-mono text-sm leading-relaxed [&>code]:bg-transparent [&>code]:p-0"
-      {...p}
-    />
-  ),
+  pre: Pre,
   code: (p) => (
     <code
-      className="rounded bg-muted px-1 py-0.5 font-mono text-[0.875em]"
+      className="rounded bg-muted px-1 py-0.5 font-mono text-[0.875em] in-data-[slot=code-block]:bg-transparent in-data-[slot=code-block]:p-0"
       {...p}
     />
   ),
-  hr: () => <hr className="my-8" />,
+  hr: () => <Separator className="my-8" />,
   img: ({ alt, ...p }) => (
     <figure className="mb-4">
       {/* eslint-disable-next-line @next/next/no-img-element */}
@@ -62,6 +92,6 @@ const components: Components = {
   ),
 }
 
-export function Markdown({ children }: { children: string }) {
-  return <ReactMarkdown components={components}>{children}</ReactMarkdown>
+export function useMDXComponents(): MDXComponents {
+  return components
 }

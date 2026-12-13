@@ -20,31 +20,28 @@ const dir = path.join(process.cwd(), "content/projects")
 // YAML parses an unquoted 2026-09-14 as a Date; quote dates in front matter.
 const str = (v: unknown) => (v instanceof Date ? v.toISOString() : String(v))
 
-function read(slug: string): { project: Project; body: string } | undefined {
-  const file = path.join(dir, `${slug}.md`)
+function read(slug: string): Project | undefined {
+  const file = path.join(dir, `${slug}.mdx`)
   if (!fs.existsSync(file)) return undefined
-  const { data, content } = matter(fs.readFileSync(file, "utf8"))
+  const { data } = matter(fs.readFileSync(file, "utf8"))
   const ids = (data.stack ?? []) as string[]
   const unknown = ids.filter((id) => !(id in stack))
-  if (unknown.length) throw new Error(`${slug}.md: unknown stack id ${unknown}`)
+  if (unknown.length) throw new Error(`${slug}.mdx: unknown stack id ${unknown}`)
   return {
-    body: content,
-    project: {
-      slug,
-      title: data.title,
-      description: data.description,
-      stack: ids as StackId[],
-      startDate: str(data.startDate),
-      endDate: data.endDate ? str(data.endDate) : undefined,
-    },
+    slug,
+    title: data.title,
+    description: data.description,
+    stack: ids as StackId[],
+    startDate: str(data.startDate),
+    endDate: data.endDate ? str(data.endDate) : undefined,
   }
 }
 
 export function getProjects(): Project[] {
   return fs
     .readdirSync(dir)
-    .filter((f) => f.endsWith(".md"))
-    .map((f) => read(f.slice(0, -3))!.project)
+    .filter((f) => f.endsWith(".mdx"))
+    .map((f) => read(f.slice(0, -4))!)
     .sort((a, b) => b.startDate.localeCompare(a.startDate))
 }
 

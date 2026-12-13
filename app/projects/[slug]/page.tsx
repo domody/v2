@@ -1,7 +1,6 @@
 import type { Metadata } from "next"
 import { notFound } from "next/navigation"
 
-import { Markdown } from "@/components/markdown"
 import { Badge } from "@/components/ui/badge"
 import { getProject, getProjects } from "@/lib/projects"
 import { stack } from "@/lib/stack"
@@ -16,13 +15,14 @@ export function generateStaticParams() {
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const found = getProject((await params).slug)
-  return { title: found?.project.title }
+  return { title: found?.title }
 }
 
 export default async function Page({ params }: Props) {
-  const found = getProject((await params).slug)
-  if (!found) notFound()
-  const { project, body } = found
+  const { slug } = await params
+  const project = getProject(slug)
+  if (!project) notFound()
+  const { default: Body } = await import(`@/content/projects/${slug}.mdx`)
 
   return (
     // body is overflow-hidden, so the page scrolls itself.
@@ -57,7 +57,7 @@ export default async function Page({ params }: Props) {
             </p>
           </header>
           <div className="border-t pt-2">
-            <Markdown>{body}</Markdown>
+            <Body />
           </div>
           <p aria-hidden className="font-mono font-medium">
             <span className="text-muted-foreground">$</span>{" "}
