@@ -22,7 +22,7 @@ export function SectionSwitcher({ sections }: { sections: Section[] }) {
 
   return (
     <>
-      <h2 className="flex items-baseline gap-2.5 font-mono text-sm font-medium">
+      <h2 className="flex items-baseline justify-between gap-2.5 font-mono text-sm font-medium">
         <span>
           <span className="text-muted-foreground">$</span> ls -t{" "}
           <DropdownMenu>
@@ -56,7 +56,7 @@ export function SectionSwitcher({ sections }: { sections: Section[] }) {
           </DropdownMenu>
         </span>
         <span className="text-xs font-normal text-muted-foreground">
-          · {current.count} {current.count === 1 ? "item" : "items"}
+          {current.count} {current.count === 1 ? "item" : "items"}
         </span>
       </h2>
       <div className="flex w-full flex-col gap-4">{current.content}</div>

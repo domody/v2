@@ -4,6 +4,7 @@ import "./globals.css"
 import { ThemeProvider } from "@/components/theme-provider"
 import { cn } from "@/lib/utils"
 import { Navbar } from "@/components/navbar"
+import { RouteFooter } from "@/components/route-footer"
 
 const inter = Inter({ subsets: ["latin"], variable: "--font-sans" })
 
@@ -31,6 +32,7 @@ export default function RootLayout({
       <body className="overflow-hidden pt-14">
         <Navbar />
         <ThemeProvider>{children}</ThemeProvider>
+        <RouteFooter />
       </body>
     </html>
   )

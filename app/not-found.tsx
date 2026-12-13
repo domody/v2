@@ -2,7 +2,6 @@
 
 import Link from "next/link"
 import { usePathname } from "next/navigation"
-import { AsciiFooter } from "@/components/ascii-footer"
 
 export default function NotFound() {
   const pathname = usePathname()
@@ -38,12 +37,6 @@ export default function NotFound() {
           </div>
         </div>
       </div>
-      <AsciiFooter
-        src="/ascii-404.json"
-        maxHeight={210}
-        className="pointer-events-none absolute right-0 bottom-0 -z-10 bg-linear-to-t from-background from-5% to-transparent to-40% opacity-50 md:z-50"
-        glyphBackground="oklch(0.160 0 0)"
-      />
     </>
   )
 }

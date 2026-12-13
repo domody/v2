@@ -1,8 +1,8 @@
 import { Button } from "@/components/ui/button"
 import Image from "next/image"
+import Link from "next/link"
 import { ProjectItem } from "@/components/project-item"
 import { getProjects } from "@/lib/projects"
-import { AsciiFooter } from "@/components/ascii-footer"
 import { EntryItem } from "@/components/entry-item"
 import { SectionSwitcher } from "@/components/section-switcher"
 import { getEducation } from "@/lib/education"
@@ -30,8 +30,10 @@ export default function Page() {
             <div>
               <h1 className="text-base font-medium">Dominic Ody</h1>
               <p>{years}, Developer.</p>
-              <p>Let's see what we can build today.</p>
-              <Button className="mt-2">Talk to me</Button>
+              <p>Let&apos;s see what we can build today.</p>
+              <Button className="mt-2" render={<Link href="/contact" />}>
+                Talk to me
+              </Button>
             </div>
             <section className="z-10 flex flex-col gap-4">
               <SectionSwitcher
@@ -63,11 +65,6 @@ export default function Page() {
           </div>
         </div>
       </div>
-      <AsciiFooter
-        className="pointer-events-none absolute right-0 bottom-0 -z-10 bg-linear-to-t from-background from-5% to-transparent to-40% md:z-50"
-        flip
-        glyphBackground="oklch(0.160 0 0)"
-      />
     </>
   )
 }
