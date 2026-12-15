@@ -1,11 +1,49 @@
 ---
 title: santai.gg
-description: A short description of the second project.
-stack: [laravel, php, tailwind, hosting]
+description: A player stat-tracker for now-deceased video game Spectre Divide.
+stack: [react, nextjs, tailwind, typescript]
+repo: "https://github.com/santaigg/adrenalink"
 startDate: "2025-01"
 endDate: "2025-03"
 ---
 
 ## Overview
 
-Placeholder write-up for santai.gg.
+If you've ever played any major video game competitively, you've likely come across the idea of "stat trackers". These are pieces of software that communicate with the game's database through an API, reading and accumulating player stats, providing players with more in-depth information on their performance. "santai.gg" is exactly this for a game called Spectre Divide, and it's a project I contributed to.
+
+Where Spectre Divide differs from games such as Rocket League, Fortnite, Valorant, etc. is that the API for getting such data for those major titles is public, whereas Mountaintop Studios (the studio behind Spectre Divide) kept theirs behind closed doors. This led to the backend being pretty locked down: only the project lead, who was in direct contact with Mountaintop's devs, was allowed to work on the proprietary API that connected to the game's database, so the rest of us built on top of it.
+
+<Section title="About Spectre Divide">
+
+Spectre Divide was a free-to-play 3v3 FPS video game released in Sept. 2024, focusing around the idea of "duality", a game concept where you had two bodies (a "spectre") to control, though you would only control one at any given moment. You would move your other body by throwing a puck, and your second body would travel to it once it had landed. You had to be wary of your second body: when it was idle, it was susceptible to being killed as if it were an AFK player. You were only eliminated once both of your bodies were dead. The main aim, as with classic shooter games such as Valorant or CS:GO, was to plant a bomb before the time ran out, or defend your site and defuse it.
+
+A lot of the game was designed with duality at its core. Maps had ledges that were reachable solely by throwing your second body there, and windows you could throw your puck through to land behind the opposition. The game left a lot to tactics and incredibly fun plays and routes you could set up with this concept of a second body you could lob about and switch between at will, which was a lot of the reason I had such enjoyment playing it: it was beyond holding corners and shooting; it was tactical.
+
+Many people will tell you that the game was ill-advertised, bad, and failed for a reason. I'd disagree. It was one of the most inventive shooters I've played, and it never got the chance to really find its audience. The servers shut down on April 17, 2025, taking the studio with them.
+
+</Section>
+
+While playing, I came across santai.gg, a stat tracker for the game created by a few other players. I had used the app for a few months before noticing it was open-source, and eventually deciding to contribute. I joined the project's Discord server and asked how I could meaningfully help out, to which I was told they were working on a big transition of the site to line up with the game's upcoming season 1 release. They were re-designing the whole UI, transitioning from Astro to React, adding match history, and other new features. So, I cloned the repo and got to work.
+
+## Working with a Closed Backend
+
+I joined the existing team well into their development of the project, working on feature branches by PR. All of my work was frontend only, due to the limits placed on us with the closed-off API, which also meant new features were heavily bottlenecked by the speed of the API development. Working on the API was certainly something I was interested in, but couldn't get access to at the time, and soon many ideas the team had put forward for where the project could go with the expansion of the API had to be dropped with the game.
+
+## Leaderboard and Player Profiles
+
+Most of my contribution went toward building the leaderboard and player profile pages. I built up the fetch and data layer for these pages, building the fetch functions and the wavescan API types that allowed the pages to serve real player data from our API. Building on that, I developed the UI/UX for each page, notable mentions being:
+
+- Table pagination and reusable Season filter to filter results based on Season type (an important feature to distinguish between old beta/s0 stats and new s1 stats).
+- Skeleton loaders throughout player profile and the leaderboard.
+- Profile UI, Steam profile pictures, Match details (more below).
+- Retry: The API would sometimes timeout and error, so an exponential retry helped reduce 'infinite load time' glitches pages often encountered.
+
+## Stat Tracking
+
+One of the new features that came with the API's update with season 1 was the ability to add automatic match tracking. The API had a strange limitation that only matches that included a full-stack (a full party of 3 people queueing into a game) on either side would automatically get tracked. Otherwise, I built a manual "Add Match" feature that took a match ID and sent it to the API to request it to be tracked. To also trigger a manual refresh in cases the API hadn't caught up, I also added a "Refresh Matches" button. Each match was rendered within a `MatchDetailsCard` which gave a full match breakdown and player scoreboard sorted by ADR (Average Damage per Round).
+
+In a similar vein to matches, player profiles were not automatically tracked. As such, the UI was set up to display a simple "This player has not been tracked yet" message, with a button that starts tracking by starting a `/dump`.
+
+## Outcome
+
+santai.gg was my first project with a real user base, a feeling which has pushed me further with the aim to create more such projects that people use and rely on. It was truly one of the key points in my career as a developer, even if the project, technically, was quite simple.

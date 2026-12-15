@@ -1,15 +1,34 @@
 ---
 title: Tessera CMS
-description: A short description of the first project.
+description: A bespoke website management and hosting system.
 stack: [laravel, php, react, inertia, postgresql, tailwind, hosting]
+repo: "https://github.com/domody/cms"
 startDate: "2026-09"
 ---
 
 ## Overview
 
-Placeholder write-up for Tessera CMS.
+I was approached by a friend who owns a marketing agency with a request: he wanted to be able to offer his clients websites as part of the work his agency does. I thought this would be simple enough, static marketing sites for companies here and there wouldn't be too difficult, but after our initial talk and scoping out the project, it came to light that clients would (pretty obviously in hindsight) need a method of managing their sites without having to go through a developer for each small change: changing a title, updating a logo image, updating a list of items, etc etc. The aforementioned friend often created any sites he personally needed through Squarespace, so was striving for a similar level of customizability. I couldn't very well recreate Squarespace, and in doing so I would also lose out on the side of designing and physically creating these sites, so we needed some way of a code-written site with manageable content.
 
-## Decisions
+The resolution to this was to build a CMS in Laravel, which would serve the content to each site via an API (access limited through an API key), and would expose an auth for clients to log in and edit page content, reorder and hide blocks as they please. The pages themselves are still declared in code, so clients can't create or delete pages, they can only change what's on them. That way, I can still design each site and build it up in React/Next.js, and it will call the CMS' backend for actual content (titles, paragraph copy, images). The layout and design of each page's block was defined in code, but the actual content of the site was editable, a compromise the client was happy with as it reached the level of customizability he needed.
 
-- Inertia over a separate API to keep the stack small
-- Postgres for relational content
+## Backend structure
+
+Being able to say that the CMS will serve the content to the frontend via API is well and good, but it leaves a lot to be imagined. Settling on how the backend of the CMS would hold content for every frontend site was a whole other issue. It had to stay in line with the frontend, so that the values the frontend expects are what it gets, to prevent critical failures in production. The idea was to define a set of reusable fields that everything would be built up from:
+
+```ts
+export type FieldType =
+  | "text"
+  | "textarea"
+  | "richtext"
+  | "image"
+  | "link"
+  | "boolean"
+  | "select"
+  | "repeater"
+  | "collection"
+```
+
+Each page was then defined as an ordered list of blocks, which were small sections of that page that took a set of fields as a parameter. The fields each block would expect, and the blocks each page were comprised of, would be defined in a singular `manifest.ts` file, and to sync this to the CMS backend, I built an `npm run cms:sync` command which calls the backend with the API key saying "here is what this project now needs, update your schema". The CMS then updates its held version of the schema to match, so the new fields are added to the editor (or removed, for such cases), and the client can start editing them. The manifest is treated as the source of truth across the whole system: whatever each site declares it needs is what is trusted. In previous iterations of the site, the `npm run cms:sync` command was only additive and deletions weren't trusted, but this wasn't really great when the first frontend site reached the iteration stage during staging. So it was updated so that anything the manifest no longer declares is hidden from the editor and API immediately. However, the stored content isn't actually deleted unless I run the sync with a `--prune` flag, to prevent any bad edits from doing something detrimental.
+
+The CMS backend itself is hosted on Laravel Cloud, which I thought was a clean solution for a Laravel app. Images and media are stored in its object storage, which is just an S3 bucket provided through Laravel Cloud. Each client site is a separate Next.js app hosted on Vercel, and they only ever talk to the CMS through its read token.

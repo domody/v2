@@ -9,6 +9,8 @@ export type Project = {
   title: string
   description: string
   stack: StackId[]
+  /** Full URL of the source repo; absent if private/none. */
+  repo?: string
   /** ISO "YYYY-MM" or "YYYY-MM-DD" */
   startDate: string
   /** Absent means ongoing. */
@@ -32,10 +34,14 @@ function read(slug: string): Project | undefined {
     title: data.title,
     description: data.description,
     stack: ids as StackId[],
+    repo: data.repo,
     startDate: str(data.startDate),
     endDate: data.endDate ? str(data.endDate) : undefined,
   }
 }
+
+/** "https://github.com/a/b" -> "github.com/a/b" */
+export const repoLabel = (url: string) => url.replace(/^https?:\/\//, "")
 
 export function getProjects(): Project[] {
   return fs

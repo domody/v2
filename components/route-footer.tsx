@@ -14,7 +14,7 @@ export function RouteFooter({ routes }: { routes: string[] }) {
     <AsciiFooter
       className={base}
       flip
-      lightTint={0.65}
+      lightTint={0.45}
       glyphBackground="oklch(0.160 0 0)"
     />
   ) : (

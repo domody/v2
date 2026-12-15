@@ -1,25 +1,25 @@
 ---
 title: v2
-description: A short description of the second project.
+description: A minimal terminal-themed portfolio to hold my work and information.
 stack: [nextjs, react, typescript, tailwind]
+repo: "https://github.com/domody/v2"
 startDate: "2026-12"
 ---
 
 ## Overview
 
-Placeholder write-up. This file is plain markdown: paragraphs, [links](https://example.com), **bold**, _emphasis_ and `inline code`.
+An overall fairly simple static Next.js app, rendering content through `.mdx` and `react-markdown`.
 
-## Decisions
+The decision for the design of the site was an 'on-the-fly' sort of thing: I'd just created a project, with the intention of procrastinating revision for my exams (something I'm doing at the time of writing this, in fact), through shadcn's `init` command, which set up the Next.js repo for me along with some simple `font-mono` project starter text. I didn't stray far from there; I updated the container box max-widths and added a simple project list that iterates over a list of `.json` projects, added the ASCII footer design, and that's really where it stands now. In line with the ASCII footer and linux-style terminals, I thought adding bash references throughout would be a fitting choice.
 
-- Next.js App Router with static pages
-- Content lives in `content/projects/*.md`
+Generating the ASCII for the footer wasn't the hardest thing. I'd spliced an image of a temple with some greenery at the bottom as desired using Figma; it didn't need to look perfect or even remotely clean, as the ASCII transition would cover up any imperfections. See:
 
-> Blockquotes render with a muted left border.
+![The temple and greenery I spliced together in Figma](/assets/img/footerimg.png)
 
-```ts
-const slug = "v2"
-```
+I then put the image into [grainrad](https://grainrad.com/) and exported it as a `.html` intended for Three.js. It was then just a matter of pulling the necessary data from the `.html` into a `.json` in my project's public folder, and a small component that renders it at runtime. The component accepts any ASCII .json of the correct format, so I extended it for the 404 page (try going [here](/nothing-here)).
+
+A weirdly annoying decision was the light-mode port for the footer. I tend to develop my sites dark-mode-first, as that is my system default. The footer looked great for me there, but switching to light-mode, it was practically impossible to tell what the ASCII art was meant to resemble. I eventually landed on the current workaround which was to add a background color to each glyph matching the original text color at 65% opacity. I thought this ended up with the best balance of both worlds, though my preference is still with the dark-mode design.
 
 ## Outcome
 
-Closing notes go here.
+Overall quite happy with the design of the site, even if it isn't anything extravagant. I feel it's quite an ideal balance of minimal, raw, and artistic, and it's exactly what I envisioned when I thought of updating my portfolio instead of revising.

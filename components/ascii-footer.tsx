@@ -55,6 +55,8 @@ export function AsciiFooter({
     let my = OFFSCREEN
     let ox = new Float32Array(0)
     let oy = new Float32Array(0)
+    let gx = new Float32Array(0)
+    let gy = new Float32Array(0)
     let frame = 0
     let dead = false
 
@@ -70,36 +72,48 @@ export function AsciiFooter({
       ctx.font = `${s}px monospace`
       ctx.textAlign = "center"
       ctx.textBaseline = "middle"
+      const tinted =
+        lightTint !== undefined &&
+        !document.documentElement.classList.contains("dark")
+      // pass 1: physics + backgrounds (one style setup per frame when untinted)
+      ctx.globalAlpha = tinted ? lightTint! : 1
+      if (!tinted && glyphBackground) ctx.fillStyle = glyphBackground
       for (let i = 0; i < items.length; i++) {
-        const [ch, x, y, z, color] = items[i]
+        const [, x, y, z, color] = items[i]
         const dx = x - box.x0
         let cx = (flip ? box.w - dx : dx) * s + px * z * k
         let cy = (box.y1 - y) * s + py * z * k
 
         const ddx = cx - mx
         const ddy = cy - my
-        const dist = Math.hypot(ddx, ddy)
         let tpx = 0
         let tpy = 0
-        if (dist > 0 && dist < radius) {
-          const force = (1 - dist / radius) * strength
-          tpx = (ddx / dist) * force
-          tpy = (ddy / dist) * force
+        // cheap box test first: sqrt only for glyphs that can be in range
+        if (Math.abs(ddx) < radius && Math.abs(ddy) < radius) {
+          const dist = Math.hypot(ddx, ddy)
+          if (dist > 0 && dist < radius) {
+            const force = (1 - dist / radius) * strength
+            tpx = (ddx / dist) * force
+            tpy = (ddy / dist) * force
+          }
         }
-        ox[i] += (tpx - ox[i]) * PUSH_EASE
-        oy[i] += (tpy - oy[i]) * PUSH_EASE
-        if (Math.abs(tpx - ox[i]) + Math.abs(tpy - oy[i]) > PUSH_SETTLE)
-          moving = true
+        // at rest with no push: nothing to ease
+        if (tpx !== 0 || tpy !== 0 || ox[i] !== 0 || oy[i] !== 0) {
+          ox[i] += (tpx - ox[i]) * PUSH_EASE
+          oy[i] += (tpy - oy[i]) * PUSH_EASE
+          if (Math.abs(tpx - ox[i]) + Math.abs(tpy - oy[i]) > PUSH_SETTLE)
+            moving = true
+          // float32 easing never reaches exactly 0; snap so the skip above kicks in
+          if (tpx === 0 && tpy === 0 && Math.abs(ox[i]) + Math.abs(oy[i]) < 1e-3)
+            ox[i] = oy[i] = 0
+        }
         cx += ox[i]
         cy += oy[i]
+        gx[i] = cx
+        gy[i] = cy
 
-        const tinted =
-          lightTint !== undefined &&
-          !document.documentElement.classList.contains("dark")
-        const bg = tinted ? color : glyphBackground
-        if (bg) {
-          ctx.globalAlpha = tinted ? lightTint : 1
-          ctx.fillStyle = bg
+        if (tinted) ctx.fillStyle = color
+        if (tinted || glyphBackground) {
           // +1px overdraw hides hairline seams between neighbouring cells
           ctx.fillRect(
             cx - (CELL_W / 2) * s,
@@ -107,10 +121,13 @@ export function AsciiFooter({
             CELL_W * s + 1,
             s + 1
           )
-          ctx.globalAlpha = 1
         }
-        ctx.fillStyle = color
-        ctx.fillText(ch, cx, cy)
+      }
+      // pass 2: glyphs
+      ctx.globalAlpha = 1
+      for (let i = 0; i < items.length; i++) {
+        ctx.fillStyle = items[i][4]
+        ctx.fillText(items[i][0], gx[i], gy[i])
       }
       return moving
     }
@@ -156,6 +173,8 @@ export function AsciiFooter({
         items = d.items
         ox = new Float32Array(items.length)
         oy = new Float32Array(items.length)
+        gx = new Float32Array(items.length)
+        gy = new Float32Array(items.length)
         const xs = items.map((i) => i[1])
         const ys = items.map((i) => i[2])
         const pad = 1

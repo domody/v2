@@ -1,4 +1,4 @@
-import type { ReactElement } from "react"
+import { isValidElement, type ReactElement } from "react"
 import type { MDXComponents } from "mdx/types"
 
 import {
@@ -8,6 +8,7 @@ import {
   CodeBlockCopyButton,
   CodeBlockLine,
 } from "@/components/ui/code-block"
+import { Section } from "@/components/section"
 import { Separator } from "@/components/ui/separator"
 import { highlightCode } from "@/lib/highlighter"
 
@@ -28,10 +29,12 @@ const heading = (marker: string, cls: string) =>
 
 // MDX renders a fence as <pre><code class="language-x">text</code></pre>.
 async function Pre({ children }: { children?: React.ReactNode }) {
-  const { className, children: text } = (children as ReactElement<{
-    className?: string
-    children?: string
-  }>).props
+  const { className, children: text } = (
+    children as ReactElement<{
+      className?: string
+      children?: string
+    }>
+  ).props
   const code = String(text ?? "").replace(/\n$/, "")
   const lang = /language-(\S+)/.exec(className ?? "")?.[1]
   const lines = (lang && (await highlightCode(code, lang))) || code.split("\n")
@@ -50,11 +53,37 @@ async function Pre({ children }: { children?: React.ReactNode }) {
   )
 }
 
+function Img({ alt, ...p }: React.ComponentProps<"img">) {
+  return (
+    <figure className="mb-4">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img
+        alt={alt}
+        className="w-full rounded-lg border bg-background"
+        {...p}
+      />
+      {alt && (
+        <figcaption className="mt-2 font-mono text-xs text-muted-foreground">
+          {alt}
+        </figcaption>
+      )}
+    </figure>
+  )
+}
+
 const components: MDXComponents = {
   h1: heading("#", "mt-10 mb-3 text-xl font-semibold"),
   h2: heading("##", "mt-10 mb-3 text-lg font-semibold"),
   h3: heading("###", "mt-8 mb-2 text-base font-semibold"),
-  p: (p) => <p className="mb-4" {...p} />,
+  // <figure> can't sit inside <p>, so a paragraph holding only an image drops its wrapper.
+  p: ({ children, ...p }) =>
+    isValidElement(children) && children.type === Img ? (
+      children
+    ) : (
+      <p className="mb-4" {...p}>
+        {children}
+      </p>
+    ),
   a: ({ href, ...p }) => (
     <a
       href={href}
@@ -79,17 +108,8 @@ const components: MDXComponents = {
     />
   ),
   hr: () => <Separator className="my-8" />,
-  img: ({ alt, ...p }) => (
-    <figure className="mb-4">
-      {/* eslint-disable-next-line @next/next/no-img-element */}
-      <img alt={alt} className="w-full rounded-lg border" {...p} />
-      {alt && (
-        <figcaption className="mt-2 font-mono text-xs text-muted-foreground">
-          {alt}
-        </figcaption>
-      )}
-    </figure>
-  ),
+  img: Img,
+  Section,
 }
 
 export function useMDXComponents(): MDXComponents {
