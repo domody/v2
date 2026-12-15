@@ -1,5 +1,4 @@
 import { Button } from "@/components/ui/button"
-import Image from "next/image"
 import Link from "next/link"
 import { ProjectItem } from "@/components/project-item"
 import { getProjects } from "@/lib/projects"

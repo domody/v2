@@ -1,21 +1,7 @@
-# Next.js template
+# domody v2
 
-This is a Next.js template with shadcn/ui.
+Personal portfolio built on Next.js (App Router), Tailwind, shadcn/ui, and MDX project pages.
 
-## Adding components
-
-To add components to your app, run the following command:
-
-```bash
-npx shadcn@latest add button
-```
-
-This will place the ui components in the `components` directory.
-
-## Using components
-
-To use the components in your app, import them as follows:
-
-```tsx
-import { Button } from "@/components/ui/button";
-```
+- `pnpm dev` / `pnpm build` / `pnpm start`
+- Projects live in `content/projects/*.mdx` (front matter: title, description, stack, repo, startDate, endDate).
+- Experience, education and contact details are in `lib/`.
