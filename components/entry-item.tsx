@@ -13,11 +13,11 @@ export function EntryItem({ entry }: { entry: Experience | Education }) {
   return (
     <Item className="-mx-3 w-auto font-mono">
       <ItemContent>
-        <ItemHeader>
-          <ItemTitle>
+        <ItemHeader className="items-start">
+          <ItemTitle className="flex-wrap gap-y-0">
             {title} <span className="text-muted-foreground">@ {org}</span>
           </ItemTitle>
-          <span className="text-[11px] text-muted-foreground">
+          <span className="mt-0.5 mb-0 shrink-0 text-[11px] text-muted-foreground">
             {startDate} &mdash; {endDate ?? "now"}
           </span>
         </ItemHeader>

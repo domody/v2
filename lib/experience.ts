@@ -9,22 +9,23 @@ export type Experience = {
   endDate?: string
 }
 
-// TODO replace placeholders with real experience
 const experience: Experience[] = [
   {
-    slug: "role-1",
-    title: "Role title",
-    org: "Company",
-    description: "A short description of the role.",
-    startDate: "2025-06",
+    slug: "piranha-designs",
+    title: "Junior PHP Developer",
+    org: "Piranha Designs",
+    description:
+      "Built and deployed 7 websites for the Government of Gibraltar across 5 of its departments, taking full lead on 2 of these.",
+    startDate: "2026-06",
   },
   {
-    slug: "role-2",
-    title: "Role title",
-    org: "Company",
-    description: "A short description of the role.",
-    startDate: "2024-01",
-    endDate: "2025-05",
+    slug: "piranha-internship",
+    title: "Web Development Intern",
+    org: "Piranha Designs",
+    description:
+      "Contributed to a production Laravel site alongside a multi-developer team, adopting the framework and MVC workflow.",
+    startDate: "2024-07",
+    endDate: "2024-08",
   },
 ]
 

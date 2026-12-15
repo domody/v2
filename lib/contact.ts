@@ -1,4 +1,3 @@
-// TODO: replace the placeholders with your real details.
 export const contact = [
   {
     label: "email",

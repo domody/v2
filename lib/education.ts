@@ -9,14 +9,23 @@ export type Education = {
   endDate?: string
 }
 
-// TODO replace placeholders with real education
 const education: Education[] = [
   {
-    slug: "edu-1",
-    title: "Degree or course",
-    org: "School",
-    description: "A short description.",
-    startDate: "2024-09",
+    slug: "a-levels",
+    title: "A-Levels",
+    org: "Bayside Comprehensive School",
+    description:
+      "Mathematics (A*), Computer Science (A*), Physics (A*), Further Mathematics (B)",
+    startDate: "2023-09",
+    endDate: "2025-06",
+  },
+  {
+    slug: "uni",
+    title: "BSc (Hons)",
+    org: "University of Glasgow",
+    description:
+      "Bachelor of Science with Joint Honors in Computing Science & Mathematics. Currently 2nd Year, expected graduation June 2029.",
+    startDate: "2025-09",
   },
 ]
 
