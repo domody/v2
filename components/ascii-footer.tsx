@@ -14,6 +14,11 @@ const PUSH_EASE = 0.15 // fraction of the remaining push gap closed per frame
 const PUSH_SETTLE = 0.01 // px: a glyph closer than this to its target counts as settled
 const CELL_W = 0.6 // glyph cell width in scene units (height is 1)
 const OFFSCREEN = -9999 // pointer position meaning "no pointer"
+const SCRAMBLE = "*o0/+#%@&x=:;|<>" // glyphs cycled through while "deciphering"
+const SCRAMBLE_STEP = 70 // ms between scramble glyph changes
+const DECODE_MS = 600 // how long each glyph scrambles before settling
+const SWEEP_MS = 700 // left-to-right sweep across the scene
+const JITTER_MS = 500 // extra random start delay per glyph
 
 export function AsciiFooter({
   src = "/ascii-footer.json",
@@ -59,12 +64,17 @@ export function AsciiFooter({
     let gy = new Float32Array(0)
     let frame = 0
     let dead = false
+    let t0 = Infinity // reveal start (performance.now); Infinity = nothing visible yet
+    let revealEnd = 0
+    let delay = new Float32Array(0)
+    let pr = new Float32Array(0) // per-glyph reveal progress, 0 hidden .. 1 settled
 
     const draw = () => {
       const { width, height } = canvas
       const radius = RADIUS * width
       const strength = STRENGTH * width
-      let moving = false
+      let moving = performance.now() < revealEnd
+      const now = performance.now()
 
       const s = width / box.w // px per scene unit
       const k = PARALLAX * (width / REF_WIDTH)
@@ -111,9 +121,11 @@ export function AsciiFooter({
         cy += oy[i]
         gx[i] = cx
         gy[i] = cy
+        pr[i] = Math.min(1, Math.max(0, (now - t0 - delay[i]) / DECODE_MS))
 
         if (tinted) ctx.fillStyle = color
-        if (tinted || glyphBackground) {
+        if (pr[i] > 0 && (tinted || glyphBackground)) {
+          ctx.globalAlpha = (tinted ? lightTint! : 1) * pr[i]
           // +1px overdraw hides hairline seams between neighbouring cells
           ctx.fillRect(
             cx - (CELL_W / 2) * s,
@@ -124,11 +136,20 @@ export function AsciiFooter({
         }
       }
       // pass 2: glyphs
-      ctx.globalAlpha = 1
       for (let i = 0; i < items.length; i++) {
+        if (pr[i] === 0) continue
+        ctx.globalAlpha = pr[i] < 1 ? 0.3 + 0.7 * pr[i] : 1
         ctx.fillStyle = items[i][4]
-        ctx.fillText(items[i][0], gx[i], gy[i])
+        const ch =
+          pr[i] < 1
+            ? SCRAMBLE[
+                (i * 7 + Math.floor((pr[i] * DECODE_MS) / SCRAMBLE_STEP) * 13) %
+                  SCRAMBLE.length
+              ]
+            : items[i][0]
+        ctx.fillText(ch, gx[i], gy[i])
       }
+      ctx.globalAlpha = 1
       return moving
     }
 
@@ -175,6 +196,7 @@ export function AsciiFooter({
         oy = new Float32Array(items.length)
         gx = new Float32Array(items.length)
         gy = new Float32Array(items.length)
+        pr = new Float32Array(items.length)
         const xs = items.map((i) => i[1])
         const ys = items.map((i) => i[2])
         const pad = 1
@@ -186,12 +208,19 @@ export function AsciiFooter({
           w: Math.max(...xs) + pad - x0,
           h: y1 - (Math.min(...ys) - pad),
         }
+        delay = Float32Array.from(items, (it) => {
+          const nx = (it[1] - x0) / (box.w || 1)
+          return ((flip ? 1 - nx : nx) * SWEEP_MS + Math.random() * JITTER_MS)
+        })
+        t0 = performance.now()
+        revealEnd = t0 + SWEEP_MS + JITTER_MS + DECODE_MS
         canvas.style.aspectRatio = `${box.w} / ${box.h}`
         if (maxHeight) {
           canvas.style.maxWidth = `${(maxHeight * box.w) / box.h}px`
           canvas.style.minWidth = "0"
         }
         resize()
+        kick()
       })
 
     // redraw when the theme class flips
